@@ -21,3 +21,7 @@ func (m *Menu) BeforeCreate(tx *gorm.DB) error {
 	}
 	return nil
 }
+
+func ParseUUID(s string) (uuid.UUID, error) {
+	return uuid.Parse(s)
+}

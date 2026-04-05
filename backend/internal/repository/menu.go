@@ -5,6 +5,7 @@ import (
 	"backend/internal/domain/repository"
 	"context"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -41,7 +42,43 @@ func (r *menuRepositoryImpl) Update(ctx context.Context, menu *entities.Menu) er
 }
 
 func (r *menuRepositoryImpl) Delete(ctx context.Context, id string) error {
-	return r.db.WithContext(ctx).Delete(&entities.Menu{}, id).Error
+	menuUUID, err := uuid.Parse(id)
+	if err != nil {
+		return err
+	}
+
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := r.deleteMenuAndChildren(tx, menuUUID); err != nil {
+			return err
+		}
+		return nil
+	})
+}
+
+func (r *menuRepositoryImpl) deleteMenuAndChildren(tx *gorm.DB, menuID uuid.UUID) error {
+	for {
+		var children []entities.Menu
+		if err := tx.Where("parent_id = ?", menuID).Find(&children).Error; err != nil {
+			return err
+		}
+
+		if len(children) == 0 {
+			break
+		}
+
+		for _, child := range children {
+			if err := r.deleteMenuAndChildren(tx, child.ID); err != nil {
+				return err
+			}
+		}
+	}
+
+	result := tx.Delete(&entities.Menu{}, menuID)
+	if result.Error != nil {
+		return result.Error
+	}
+
+	return nil
 }
 
 func (r *menuRepositoryImpl) GetAllWithTree(ctx context.Context) ([]entities.Menu, error) {
