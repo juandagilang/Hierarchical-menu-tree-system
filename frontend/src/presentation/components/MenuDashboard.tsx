@@ -277,10 +277,14 @@ export function MenuDashboard({
                       menu={selectedMenu}
                       isEditing={true}
                       parentName={getParentName(selectedMenu, menus)}
+                      allMenus={menus}
                       onSave={(id, data) => {
                         onSave(id, data);
                       }}
                       onCancel={() => {}}
+                      onParentChange={(newParentId) => {
+                        onMove(selectedMenu.id, newParentId, selectedMenu.order ?? 0);
+                      }}
                     />
                   </div>
                 ) : (

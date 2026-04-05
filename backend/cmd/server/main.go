@@ -38,6 +38,12 @@ func main() {
 	}
 	log.Println("Migration completed successfully")
 
+	if err := database.SeedMenus(db); err != nil {
+		log.Printf("Warning: Failed to seed menus: %v", err)
+	} else {
+		log.Println("Database seeded with sample menus")
+	}
+
 	menuRepo := repository.NewMenuRepository(db)
 	menuService := service.NewMenuService(menuRepo)
 	menuHandler := handler.NewMenuHandler(menuService)
