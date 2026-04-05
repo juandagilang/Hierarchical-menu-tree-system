@@ -66,13 +66,31 @@ Topik yang covered:
 
 📖 **Lihat**: [frontend/README.md](frontend/README.md)
 
-> Frontend documentation akan ditambahkan nanti.
+Topik yang covered:
+- Setup lokal (Node.js, npm)
+- Menjalankan development server
+- Tech stack overview
+- Project structure (Clean Architecture)
+- Available scripts
+- Troubleshooting
+
+### Frontend Docker Deployment
+
+📖 **Lihat**: [frontend/DOCKER.md](frontend/DOCKER.md)
+
+Topik yang covered:
+- Quick start dengan Docker
+- Environment variables
+- Connecting to Backend
+- Troubleshooting
 
 ## Quick Start
 
 ### Prerequisites
 
 - Go 1.25+
+- Node.js 20+
+- npm 10+
 - PostgreSQL 16+
 - Docker & Docker Compose (opsional)
 
@@ -108,6 +126,30 @@ http://localhost:8080
 
 # Access Swagger UI
 http://localhost:8080/swagger/index.html
+```
+
+### 3. Frontend Only (Local Development)
+
+```bash
+cd frontend
+
+# Install dependencies
+npm install
+
+# Run development server
+npm run dev
+```
+
+Buka http://localhost:3000
+
+### 4. Frontend with Docker
+
+```bash
+cd frontend
+
+# Build and run
+docker build -t menu-frontend .
+docker run -p 3000:3000 menu-frontend
 ```
 
 ## API Endpoints
