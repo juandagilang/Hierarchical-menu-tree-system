@@ -152,6 +152,45 @@ docker build -t menu-frontend .
 docker run -p 3000:3000 menu-frontend
 ```
 
+## Video Demonstrations
+
+Video demonstrasi untuk melihat aplikasi dalam aksi.
+
+### Demo Videos
+
+| Video | Description |
+|-------|-------------|
+| [Menu Dashboard Overview](./videos/demo-menu-dashboard.mp4) | Overview fitur dashboard menu |
+| [Add Menu](./videos/demo-add-menu.mp4) | Cara menambahkan menu baru |
+| [Update Menu](./videos/demo-update-menu.mp4) | Cara mengupdate nama dan parent menu |
+| [Delete Menu](./videos/demo-delete-menu.mp4) | Cara menghapus menu dengan konfirmasi |
+| [Full Workflow](./videos/demo-full-workflow.mp4) | Demo lengkap semua fitur |
+
+### Cara Menambahkan Video
+
+1. Buat folder `videos/` di root project
+2. Letakkan file video dengan format yang didukung:
+   - `.mp4` (recommended)
+   - `.webm`
+   - `.mov`
+3. Nama file video sesuaikan dengan pola: `demo-[nama-fitur].mp4`
+4. Update tabel di atas dengan link video yang benar
+
+### Contoh Struktur Folder
+
+```
+Hierarchical menu tree system/
+├── videos/
+│   ├── demo-menu-dashboard.mp4
+│   ├── demo-add-menu.mp4
+│   ├── demo-update-menu.mp4
+│   ├── demo-delete-menu.mp4
+│   └── demo-full-workflow.mp4
+├── README.md
+├── backend/
+└── frontend/
+```
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
