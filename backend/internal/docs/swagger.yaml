@@ -1,0 +1,261 @@
+definitions:
+  backend_internal_domain_service.CreateMenuInput:
+    properties:
+      depth:
+        example: 0
+        type: integer
+      name:
+        example: Main Menu
+        type: string
+      order:
+        example: 1
+        type: integer
+      parent_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    required:
+    - name
+    type: object
+  backend_internal_domain_service.MenuMoveInput:
+    properties:
+      order:
+        example: 3
+        type: integer
+      parent_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    type: object
+  backend_internal_domain_service.UpdateMenuInput:
+    properties:
+      depth:
+        example: 1
+        type: integer
+      name:
+        example: Updated Menu
+        type: string
+      order:
+        example: 2
+        type: integer
+      parent_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    required:
+    - name
+    type: object
+  internal_handler.ErrorResponse:
+    properties:
+      error:
+        example: error message
+        type: string
+    type: object
+  internal_handler.MenuResponse:
+    properties:
+      depth:
+        example: 0
+        type: integer
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      name:
+        example: Main Menu
+        type: string
+      order:
+        example: 1
+        type: integer
+      parent_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    type: object
+  internal_handler.MenuTreeNodeResponse:
+    properties:
+      children:
+        items:
+          $ref: '#/definitions/internal_handler.MenuTreeNodeResponse'
+        type: array
+      depth:
+        example: 0
+        type: integer
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      name:
+        example: Main Menu
+        type: string
+      order:
+        example: 1
+        type: integer
+    type: object
+info:
+  contact: {}
+paths:
+  /api/menus:
+    get:
+      consumes:
+      - application/json
+      description: Get all menus as a hierarchical tree structure
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/internal_handler.MenuTreeNodeResponse'
+            type: array
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/internal_handler.ErrorResponse'
+      summary: Get all menus
+      tags:
+      - Menu
+    post:
+      consumes:
+      - application/json
+      description: Create a new menu item with optional parent
+      parameters:
+      - description: Menu data
+        in: body
+        name: menu
+        required: true
+        schema:
+          $ref: '#/definitions/backend_internal_domain_service.CreateMenuInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler.MenuResponse'
+        "400":
+          description: Invalid input
+          schema:
+            $ref: '#/definitions/internal_handler.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/internal_handler.ErrorResponse'
+      summary: Create a new menu
+      tags:
+      - Menu
+  /api/menus/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a menu item by its ID (cascades to children)
+      parameters:
+      - description: Menu ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No content
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/internal_handler.ErrorResponse'
+      summary: Delete a menu
+      tags:
+      - Menu
+    get:
+      consumes:
+      - application/json
+      description: Get a single menu item by its ID
+      parameters:
+      - description: Menu ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.MenuResponse'
+        "404":
+          description: Menu not found
+          schema:
+            $ref: '#/definitions/internal_handler.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/internal_handler.ErrorResponse'
+      summary: Get menu by ID
+      tags:
+      - Menu
+    put:
+      consumes:
+      - application/json
+      description: Update an existing menu item
+      parameters:
+      - description: Menu ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated menu data
+        in: body
+        name: menu
+        required: true
+        schema:
+          $ref: '#/definitions/backend_internal_domain_service.UpdateMenuInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.MenuResponse'
+        "400":
+          description: Invalid input
+          schema:
+            $ref: '#/definitions/internal_handler.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/internal_handler.ErrorResponse'
+      summary: Update a menu
+      tags:
+      - Menu
+  /api/menus/{id}/move:
+    patch:
+      consumes:
+      - application/json
+      description: Move a menu to a new parent and/or change its order
+      parameters:
+      - description: Menu ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Move data (parent_id and order)
+        in: body
+        name: move
+        required: true
+        schema:
+          $ref: '#/definitions/backend_internal_domain_service.MenuMoveInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.MenuResponse'
+        "400":
+          description: Invalid input
+          schema:
+            $ref: '#/definitions/internal_handler.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/internal_handler.ErrorResponse'
+      summary: Move a menu
+      tags:
+      - Menu
+swagger: "2.0"
