@@ -158,13 +158,8 @@ Video demonstrasi untuk melihat aplikasi dalam aksi.
 
 ### Demo Videos
 
-| Video | Description |
-|-------|-------------|
-| [Menu Dashboard Overview](./videos/demo-menu-dashboard.mp4) | Overview fitur dashboard menu |
-| [Add Menu](./videos/demo-add-menu.mp4) | Cara menambahkan menu baru |
-| [Update Menu](./videos/demo-update-menu.mp4) | Cara mengupdate nama dan parent menu |
-| [Delete Menu](./videos/demo-delete-menu.mp4) | Cara menghapus menu dengan konfirmasi |
-| [Full Workflow](./videos/demo-full-workflow.mp4) | Demo lengkap semua fitur |
+https://github.com/user-attachments/assets/27bd6526-cea5-4407-90f8-6a06dfc5ff6c
+
 
 ### Cara Menambahkan Video
 
