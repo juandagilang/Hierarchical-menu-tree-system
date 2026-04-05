@@ -41,7 +41,7 @@ func (r *menuRepositoryImpl) Update(ctx context.Context, menu *entities.Menu) er
 }
 
 func (r *menuRepositoryImpl) Delete(ctx context.Context, id string) error {
-	return r.db.WithContext(ctx).Where("id = ?", id).Delete(&entities.Menu{}).Error
+	return r.db.WithContext(ctx).Delete(&entities.Menu{}, id).Error
 }
 
 func (r *menuRepositoryImpl) GetAllWithTree(ctx context.Context) ([]entities.Menu, error) {
