@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Menu, MenuFormData } from '@/domain/entities';
 import { DndTree } from './DndTree';
+import { ElementTree } from './ElementTree';
 import { MenuForm } from './MenuForm';
 import { Sidebar } from './Sidebar';
 import { AddMenuModal } from './AddMenuModal';
@@ -254,7 +255,7 @@ export function MenuDashboard({
                       <p className="text-sm text-gray-500 dark:text-gray-400">Tree view of all menus</p>
                     </div>
                   </div>
-                  <DndTree
+                  <ElementTree
                     menus={getDisplayMenus()}
                     selectedId={selectedMenu?.id || null}
                     expandedIds={expandedIds}
@@ -265,6 +266,7 @@ export function MenuDashboard({
                     onRequestAddChild={handleRequestAddChild}
                     onRequestDelete={handleRequestDelete}
                     onCountChildren={countChildren}
+                    onExpandAll={onExpandAll}
                   />
                 </div>
               </div>

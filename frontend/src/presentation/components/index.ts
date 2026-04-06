@@ -1,6 +1,7 @@
 export * from './MenuForm';
 export * from './MenuDashboard';
 export * from './DndTree';
+export * from './ElementTree';
 export * from './Toast';
 export * from './AddMenuModal';
 export * from './DeleteConfirmationModal';

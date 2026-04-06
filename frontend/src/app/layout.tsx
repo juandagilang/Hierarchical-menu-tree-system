@@ -1,4 +1,5 @@
 import "./globals.css";
+import 'element-plus/dist/index.css';
 
 export const metadata = {
   title: "Menu Tree System",
@@ -11,7 +12,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">  
+    <html lang="en">
       <body>{children}</body>
     </html>
   );
