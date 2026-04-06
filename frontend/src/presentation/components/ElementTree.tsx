@@ -15,6 +15,9 @@ interface ElementTreeProps {
   onCountChildren?: (menu: Menu) => number;
 }
 
+const INDENT = 24;
+const LINE_X = 16;
+
 const FolderIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
     <path d="M10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6H12L10 4Z" />
@@ -42,17 +45,6 @@ const DeleteIcon = () => (
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
   </svg>
 );
-
-const findMenuById = (id: string, items: Menu[]): Menu | null => {
-  for (const item of items) {
-    if (item.id === id) return item;
-    if (item.children) {
-      const found = findMenuById(id, item.children);
-      if (found) return found;
-    }
-  }
-  return null;
-};
 
 interface TreeNodeProps {
   menu: Menu;
@@ -89,29 +81,52 @@ const TreeNode = memo(function TreeNode({
   const childCount = onCountChildren ? onCountChildren(menu) : 0;
 
   return (
-    <div className="relative">
+    <div className="relative flex flex-col">
+
       <div
         className={`
-          group relative flex items-center py-2 px-3 cursor-pointer transition-colors duration-150
-          ${isSelected ? 'bg-[#2563eb] text-white' : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'}
+          group relative flex items-center py-1.5 cursor-pointer
+          ${isSelected ? 'bg-[#2563EB] text-white' : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'}
         `}
-        style={{ paddingLeft: `${level * 24 + 12}px` }}
+        style={{ paddingLeft: `${level * INDENT}px` }}
+        onClick={() => onSelect(menu)}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        {ancestorIsLast.map((isLastAncestor, index) => (
-          <div
-            key={`line-${index}`}
-            className={`absolute w-px bg-gray-200 dark:bg-gray-600 ${isLastAncestor ? 'h-1/2 top-0' : 'h-full top-0'}`}
-            style={{ left: `${index * 24 + 16}px` }}
-          />
-        ))}
+
+        {ancestorIsLast.map((needsLine, i) =>
+          needsLine ? (
+            <div
+              key={`ancestor-${i}`}
+              className="absolute w-px bg-gray-200 dark:bg-gray-600"
+              style={{
+                left: `${(i + 1) * INDENT - LINE_X}px`,
+                top: 0,
+                bottom: 0,
+              }}
+            />
+          ) : null
+        )}
 
         {level > 0 && (
-          <div className="absolute w-px bg-gray-200 dark:bg-gray-600" style={{ left: `${level * 24 + 8}px`, top: isLast ? '0' : '0', height: isLast ? '50%' : '100%' }} />
-        )}
-        {level > 0 && (
-          <div className="absolute h-px bg-gray-200 dark:bg-gray-600" style={{ left: `${level * 24 + 8}px`, top: '50%', width: '8px' }} />
+          <>
+            <div
+              className={`absolute w-px ${isSelected ? 'bg-white/40' : 'bg-gray-200 dark:bg-gray-600'}`}
+              style={{
+                left: `${level * INDENT - LINE_X}px`,
+                top: 0,
+                bottom: isLast ? '50%' : 0,
+              }}
+            />
+            <div
+              className={`absolute h-px ${isSelected ? 'bg-white/40' : 'bg-gray-200 dark:bg-gray-600'}`}
+              style={{
+                left: `${level * INDENT - LINE_X}px`,
+                width: `${LINE_X}px`,
+                top: '50%',
+              }}
+            />
+          </>
         )}
 
         <button
@@ -119,9 +134,7 @@ const TreeNode = memo(function TreeNode({
             e.stopPropagation();
             if (hasChildren) onToggle(menu.id);
           }}
-          className={`relative z-10 w-5 h-5 flex items-center justify-center mr-2 flex-shrink-0 ${
-            hasChildren ? 'cursor-pointer' : 'cursor-default'
-          }`}
+          className="relative z-10 w-4 h-4 flex items-center justify-center mr-1"
         >
           {hasChildren ? (
             <ChevronRightIcon expanded={isExpanded} className={`w-3 h-3 ${isSelected ? 'text-white' : 'text-gray-400'}`} />
@@ -130,7 +143,7 @@ const TreeNode = memo(function TreeNode({
           )}
         </button>
 
-        <div className={`mr-2 flex-shrink-0 ${isSelected ? 'text-white' : 'text-gray-400'}`}>
+        <div className={`mr-2 ${isSelected ? 'text-white' : 'text-gray-400'}`}>
           {hasChildren ? (
             <FolderIcon className="w-4 h-4" />
           ) : (
@@ -138,14 +151,9 @@ const TreeNode = memo(function TreeNode({
           )}
         </div>
 
-        <div
-          className="flex-1 min-w-0"
-          onClick={() => onSelect(menu)}
-        >
-          <span className={`text-sm font-medium block truncate ${isSelected ? 'text-white' : 'text-gray-700 dark:text-gray-200'}`}>
-            {menu.name}
-          </span>
-        </div>
+        <span className={`text-sm flex-1 truncate ${isSelected ? 'text-white' : 'text-gray-700 dark:text-gray-200'}`}>
+          {menu.name}
+        </span>
 
         {childCount > 0 && (
           <span className={`text-xs mr-2 ${isSelected ? 'text-white/70' : 'text-gray-400'}`}>
@@ -178,23 +186,26 @@ const TreeNode = memo(function TreeNode({
       </div>
 
       {hasChildren && isExpanded && (
-        <div className="el-tree-node__children">
-          {menu.children!.sort((a, b) => a.order - b.order).map((child, index) => (
-            <TreeNode
-              key={child.id}
-              menu={child}
-              level={level + 1}
-              selectedId={selectedId}
-              expandedIds={expandedIds}
-              onSelect={onSelect}
-              onToggle={onToggle}
-              onRequestAddChild={onRequestAddChild}
-              onRequestDelete={onRequestDelete}
-              onCountChildren={onCountChildren}
-              isLast={index === menu.children!.length - 1}
-              ancestorIsLast={[...ancestorIsLast, isLast]}
-            />
-          ))}
+        <div className="flex flex-col">
+          {menu.children!.sort((a, b) => a.order - b.order).map((child, index) => {
+            const childIsLast = index === menu.children!.length - 1;
+            return (
+              <TreeNode
+                key={child.id}
+                menu={child}
+                level={level + 1}
+                selectedId={selectedId}
+                expandedIds={expandedIds}
+                onSelect={onSelect}
+                onToggle={onToggle}
+                onRequestAddChild={onRequestAddChild}
+                onRequestDelete={onRequestDelete}
+                onCountChildren={onCountChildren}
+                isLast={childIsLast}
+                ancestorIsLast={[...ancestorIsLast, !isLast]}
+              />
+            );
+          })}
         </div>
       )}
     </div>
@@ -233,7 +244,7 @@ export function ElementTree({
         <button
           onClick={handleExpandAll}
           className={`
-            el-button el-button--small px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150
+            px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150
             ${allExpanded
               ? 'bg-[#2563eb] text-white border border-[#2563eb] hover:bg-[#1d4ed8]'
               : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-600'
@@ -250,10 +261,10 @@ export function ElementTree({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 6h16M4 12h16M4 18h7" />
           </svg>
           <p className="text-sm">No menus yet</p>
-          <p className="text-xs mt-1">Click "Add Root Menu" to start</p>
+          <p className="text-xs mt-1">Click &quot;Add Root Menu&quot; to start</p>
         </div>
       ) : (
-        <div className="el-tree overflow-auto py-2">
+        <div className="overflow-auto py-2">
           {sortedMenus.map((menu, index) => (
             <TreeNode
               key={menu.id}
